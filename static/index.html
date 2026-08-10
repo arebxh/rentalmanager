@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>BlueLease Rental Manager</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/styles.css">
+  </head>
+  <body>
+    <section id="loginView" class="login-view">
+      <form id="loginForm" class="login-card glass-card">
+        <div>
+          <p class="eyebrow">BlueLease</p>
+          <h1>Rental Manager</h1>
+          <p class="muted">Sign in to sync the Stitch frontend with your local backend.</p>
+        </div>
+        <label>
+          Email
+          <input name="email" type="email" value="admin@example.com" autocomplete="username" required>
+        </label>
+        <label>
+          Password
+          <input name="password" type="password" value="admin123" autocomplete="current-password" required>
+        </label>
+        <button class="primary-button" type="submit">Log in</button>
+        <p id="loginMessage" class="status-line" role="status"></p>
+      </form>
+    </section>
+
+    <section id="appView" hidden>
+      <header class="top-bar">
+        <div class="brand-lockup">
+          <div class="avatar">BL</div>
+          <div>
+            <p class="eyebrow">BlueLease</p>
+            <h1>RentFlow</h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="adminEmail" class="admin-email"></span>
+          <button id="refreshButton" class="icon-button" type="button" title="Refresh data">
+            <span class="material-symbols-outlined">sync</span>
+          </button>
+          <button id="logoutButton" class="icon-button" type="button" title="Log out">
+            <span class="material-symbols-outlined">logout</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section id="dashboardView" class="view active-view">
+          <div class="hero-card">
+            <p class="eyebrow">Current Month Revenue</p>
+            <h2 id="totalRevenue">$0.00</h2>
+            <div class="hero-metrics">
+              <span><strong id="occupancyRate">0%</strong> occupancy</span>
+              <span><strong id="outstandingRent">$0.00</strong> outstanding</span>
+            </div>
+          </div>
+
+          <div id="dashboardMetrics" class="metrics-grid"></div>
+
+          <section class="section-head">
+            <div>
+              <h2>Pending Payments</h2>
+              <p class="muted">Unpaid, late, and partial payments from `/api/dashboard`.</p>
+            </div>
+            <div class="section-actions">
+              <button id="resetDemoButton" class="danger-button" type="button">
+                <span class="material-symbols-outlined">restart_alt</span>
+                Reset demo
+              </button>
+              <button id="generateRemindersButton" class="secondary-button" type="button">
+                <span class="material-symbols-outlined">campaign</span>
+                Send reminders
+              </button>
+            </div>
+          </section>
+          <p id="resetDemoStatus" class="status-line" role="status"></p>
+          <p id="reminderStatus" class="status-line" role="status"></p>
+          <div id="pendingPayments" class="stack"></div>
+        </section>
+
+        <section id="tenantsView" class="view">
+          <section class="section-head">
+            <div>
+              <h2>Tenants</h2>
+              <p class="muted">Tenant management backed by `/api/tenants`.</p>
+            </div>
+          </section>
+          <div class="toolbar">
+            <label class="search-box">
+              <span class="material-symbols-outlined">search</span>
+              <input id="tenantSearch" type="search" placeholder="Search tenants">
+            </label>
+          </div>
+          <div id="tenantsList" class="stack"></div>
+
+          <form id="tenantForm" class="form-panel glass-card">
+            <h3>Add Tenant</h3>
+            <div class="form-grid">
+              <label>Name<input name="name" required></label>
+              <label>Email<input name="email" type="email"></label>
+              <label>Phone<input name="phone"></label>
+              <label>Unit<input name="unit_number"></label>
+              <label>Monthly rent<input name="rent_amount" type="number" min="0" step="0.01"></label>
+              <label>Deposit<input name="deposit_amount" type="number" min="0" step="0.01"></label>
+              <label>Lease start<input name="lease_start_date" type="date"></label>
+              <label>Lease end<input name="lease_end_date" type="date"></label>
+              <label>Status
+                <select name="status">
+                  <option value="active">Active</option>
+                  <option value="pending">Pending</option>
+                  <option value="moved_out">Moved out</option>
+                </select>
+              </label>
+              <label>Deposit status
+                <select name="deposit_status">
+                  <option value="pending">Pending</option>
+                  <option value="paid">Paid</option>
+                  <option value="refunded">Refunded</option>
+                  <option value="deducted">Deducted</option>
+                </select>
+              </label>
+            </div>
+            <button class="primary-button" type="submit">Add tenant</button>
+          </form>
+        </section>
+
+        <section id="rentView" class="view">
+          <section class="section-head">
+            <div>
+              <h2>Rent Tracker</h2>
+              <p class="muted">Payment history and collection actions from `/api/rent-payments`.</p>
+            </div>
+            <a id="incomeCsvLink" class="secondary-button" href="#" target="_blank" rel="noreferrer">
+              <span class="material-symbols-outlined">download</span>
+              CSV
+            </a>
+          </section>
+          <div id="rentPaymentsList" class="stack"></div>
+        </section>
+
+        <section id="leasesView" class="view">
+          <section class="section-head">
+            <div>
+              <h2>Leases & Deposits</h2>
+              <p class="muted">Documents from `/api/leases`; security funds from `/api/deposits`.</p>
+            </div>
+          </section>
+
+          <div class="deposit-summary glass-card">
+            <span class="material-symbols-outlined">account_balance_wallet</span>
+            <div>
+              <p class="eyebrow">Security Deposits</p>
+              <h3 id="depositTotal">$0.00</h3>
+              <p id="depositMeta" class="muted">No deposits loaded.</p>
+            </div>
+          </div>
+
+          <section class="two-column">
+            <div>
+              <h3>Lease Documents</h3>
+              <div id="leasesList" class="stack"></div>
+            </div>
+            <form id="leaseUploadForm" class="form-panel glass-card">
+              <h3>Upload Lease</h3>
+              <label>Tenant
+                <select id="leaseTenantSelect" name="tenant_id" required></select>
+              </label>
+              <label>Lease file
+                <input name="lease_file" type="file" accept=".pdf,.doc,.docx,.txt" required>
+              </label>
+              <button class="primary-button" type="submit">Upload document</button>
+            </form>
+          </section>
+
+          <section>
+            <h3>Deposits</h3>
+            <div id="depositsList" class="stack"></div>
+          </section>
+        </section>
+
+        <section id="remindersView" class="view">
+          <section class="section-head">
+            <div>
+              <h2>Reminders</h2>
+              <p class="muted">Generated rent reminder logs from `/api/messages`.</p>
+            </div>
+            <button id="generateRemindersButtonAlt" class="secondary-button" type="button">
+              <span class="material-symbols-outlined">campaign</span>
+              Generate
+            </button>
+          </section>
+          <form id="testReminderForm" class="form-panel glass-card">
+            <h3>Send Test Reminder</h3>
+            <label>Your email
+              <input id="testReminderRecipient" name="recipient" type="email" placeholder="you@example.com" required>
+            </label>
+            <button class="primary-button" type="submit">Send test to me</button>
+            <p id="testReminderStatus" class="status-line" role="status"></p>
+          </form>
+          <div id="messagesList" class="stack"></div>
+        </section>
+      </main>
+
+      <nav class="bottom-nav" aria-label="Primary navigation">
+        <button class="nav-button active" type="button" data-view="dashboardView">
+          <span class="material-symbols-outlined">dashboard</span>
+          Dashboard
+        </button>
+        <button class="nav-button" type="button" data-view="tenantsView">
+          <span class="material-symbols-outlined">group</span>
+          Tenants
+        </button>
+        <button class="nav-button" type="button" data-view="rentView">
+          <span class="material-symbols-outlined">payments</span>
+          Rent
+        </button>
+        <button class="nav-button" type="button" data-view="leasesView">
+          <span class="material-symbols-outlined">description</span>
+          Leases
+        </button>
+        <button class="nav-button" type="button" data-view="remindersView">
+          <span class="material-symbols-outlined">notifications</span>
+          Reminders
+        </button>
+      </nav>
+    </section>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
